@@ -1,0 +1,26 @@
+.topic-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,27rem),1fr));gap:var(--topic-gap,16px);align-items:stretch}
+.topic-pair>*{min-width:0}
+.topic-disclosure>summary{cursor:pointer;font-weight:650;line-height:1.5;color:var(--ink)}
+.topic-disclosure[open]>summary{margin-bottom:1rem}
+.topic-disclosure>.card{border:0;padding:0;box-shadow:none}
+.topic-disclosure .stack{gap:1rem}
+.topic-choice{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.88rem;color:var(--muted)}
+.topic-choice select{font:inherit;color:var(--ink);max-width:100%}
+.auction-selected{display:grid;gap:1rem}
+.acm-switcher{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.acm-switcher button{font-size:.9rem}
+.acm-switcher button[aria-pressed=true]{font-weight:650}
+.attribution-head{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap}
+.attribution-total{display:flex;align-items:baseline;gap:.4rem;margin:1rem 0;color:var(--muted)}
+.attribution-total strong{margin-left:auto;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.12;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.attribution-parts{margin:0;border-top:1px solid var(--line)}
+.attribution-parts>div{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.55rem 0;font-size:.93rem}
+.attribution-parts dt{display:flex;align-items:center;gap:.5rem}
+.attribution-parts dt::before{content:"";display:inline-block;width:13px;height:3px;border-radius:1px;background:var(--component-color)}
+.attribution-parts dd{font-variant-numeric:tabular-nums;font-weight:650;margin:0}
+.attribution-card>.sub{margin-top:.6rem}
+.foreign-movers{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 2rem;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.foreign-move-head{display:grid;gap:.1rem}
+.foreign-move{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.foreign-move .link-btn{font-size:inherit;padding:0;text-decoration:underline;text-underline-offset:3px}
+.foreign-flow-section{scroll-margin-top:4.5rem}

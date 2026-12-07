@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102936">
+  <title>美国国债投研看板 · 美国国债观察</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./timeline.css">
+  <link rel="stylesheet" href="./holdings.css">
+  <link rel="stylesheet" href="./dashboard.css">
+  <link rel="stylesheet" href="./topics.css">
+  <link rel="stylesheet" href="./market-overview.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳至主要内容</a>
+  <header class="workspace-rail">
+    <div class="brand-bar">
+      <a class="brand" href="#overview" aria-label="美国国债观察首页">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="wordmark"><strong>美国国债观察</strong><small lang="en">TREASURY OBSERVATORY</small></span>
+      </a>
+      <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="workspace-navigation"><span class="menu-icon" aria-hidden="true"></span>专题导航</button>
+    </div>
+    <div class="rail-panel" id="workspace-navigation">
+      <nav class="research-nav" id="nav" aria-label="投研专题"></nav>
+      <a class="source-nav" href="#sources">数据与口径</a>
+    </div>
+  </header>
+  <div class="workspace">
+    <main class="wide" id="main" tabindex="-1"><p class="loading" role="status">正在读取数据…</p></main>
+    <footer><div class="wide"><strong>美国国债观察</strong><span>金额单位为亿美元</span><a href="#sources">数据来源与更新记录</a></div></footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

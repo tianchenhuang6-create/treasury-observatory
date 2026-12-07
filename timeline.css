@@ -1,0 +1,95 @@
+.timeline {
+  --handle: 20px;
+  margin: 3px 0 11px;
+  padding: 2px var(--handle) 0;
+  user-select: none;
+}
+.timeline-track {
+  --start: 0%;
+  --end: 100%;
+  position: relative;
+  height: 32px;
+  background: #f0f4f2;
+  border-block: 1px solid #d6e2dd;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.timeline-preview {
+  width: 100%;
+  height: 100%;
+  opacity: .52;
+  display: block;
+  pointer-events: none;
+}
+.timeline-window {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: var(--start);
+  right: calc(100% - var(--end));
+  min-width: 1px;
+  z-index: 2;
+  border-block: 1px solid #76a99a;
+  background: rgb(8 120 108 / 12%);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.timeline-window::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 12px;
+  transform: translateX(-50%);
+}
+.timeline-window:focus-visible,.timeline-handle:focus-visible {
+  outline: 3px solid #b57622;
+  outline-offset: 2px;
+  z-index: 3;
+}
+.timeline-handle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: var(--handle);
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.timeline-handle::before {
+  content: '';
+  width: 11px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1px solid #126d61;
+  border-radius: 3px;
+  background: linear-gradient(90deg,transparent 3px,#c7e4dc 3px 4px,transparent 4px 6px,#c7e4dc 6px 7px,transparent 7px),#247b6d;
+}
+.timeline-handle[data-edge=start] {
+  left: var(--start);
+  transform: translateX(-100%);
+  justify-items: end;
+}
+.timeline-handle[data-edge=end] {
+  left: var(--end);
+  justify-items: start;
+}
+.timeline-track.is-dragging,.timeline-track.is-dragging .timeline-window {cursor:grabbing}
+.timeline-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .76rem;
+}
+.timeline-help {color: #486a61}
+@media(max-width:480px) {
+  .timeline {--handle: 17px}
+  .timeline-track {height: 35px}
+  .timeline-labels {font-size: .73rem}
+}
+@media print {.timeline {display:none}}
