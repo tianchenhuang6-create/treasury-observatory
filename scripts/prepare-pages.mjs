@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, readFile, readdir} from 'node:fs/promises';
+import {copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 // Only public assets and the active data release go into the Pages artifact.
 const [source, destination] = process.argv.slice(2).map(arg => path.resolve(arg));
@@ -17,10 +18,57 @@ if (!core.stock?.length || !acm.rows?.length || !tic.countries?.length) throw Er
 if (!/^core-stock-[a-f0-9]{16}\.json$/.test(core.stockFile)) throw Error('Invalid stock filename');
 const stock = await readFile(path.join(data, core.stockFile));
 const hash = createHash('sha256').update(stock).digest('hex').slice(0, 16);
-if (core.stockFile !== 'core-stock-' + hash + '.json' || !JSON.parse(stock).length) throw Error('Stock detail does not match the summary snapshot');
+const rows = JSON.parse(stock);
+if (core.stockFile !== 'core-stock-' + hash + '.json' || !rows.length) throw Error('Stock detail does not match the summary snapshot');
+const {countMatrix} = await import(pathToFileURL(path.join(source, 'stock-counts.js')));
+core.stockCountMatrix = countMatrix(core, rows);
 const outData = path.join(destination, 'data');
 await mkdir(outData);
-for (const {name} of assets) await copyFile(path.join(source, name), path.join(destination, name));
+for (const {name} of assets) {
+  if (name !== 'index.html') await copyFile(path.join(source, name), path.join(destination, name));
+}
 for (const name of ['core.json','acm.json','tic.json',core.stockFile]) await copyFile(path.join(data,name),path.join(outData,name));
+
+// Give slow or intermittent connections a single, consistent page response.
+// Keep the ordinary files available for older browsers and manual refresh.
+const readAsset = name => readFile(path.join(source, name), 'utf8');
+const dataURL = (mime, text) => 'data:' + mime + ';base64,' + Buffer.from(text).toString('base64');
+const imports = {};
+let html = await readAsset('index.html');
+for (const {name} of assets) {
+  if (name.endsWith('.css')) {
+    const css = await readAsset(name);
+    html = html.replace('<link rel="stylesheet" href="./' + name + '">', () => '<style>' + css + '</style>');
+  }
+  if (name.endsWith('.js')) {
+    // A data URL has no directory for relative imports. Give local modules
+    // stable names for both the static imports and the on-demand views.
+    const code = (await readAsset(name)).replace(
+      /(\bfrom\s*|\bimport\s*\(\s*)(['"])\.\/([a-z0-9.-]+\.js)\2/gi,
+      '$1$2treasury/$3$2'
+    );
+    imports['treasury/' + name] = dataURL('text/javascript', code);
+  }
+}
+html = html.replace('./mark.svg', dataURL('image/svg+xml', await readAsset('mark.svg')));
+const snapshot = JSON.stringify({core, acm, tic}).replaceAll('<', '\\u003c');
+const startup = [
+  '<script type="application/json" id="treasury-snapshot">' + snapshot + '</script>',
+  '<script type="importmap">' + JSON.stringify({imports}) + '</script>',
+  '<script type="module">',
+  'const entry = HTMLScriptElement.supports?.("importmap") ? "treasury/app.js" : "./app.js";',
+  'import(entry).catch(() => {',
+  '  const main = document.getElementById("main");',
+  '  const retry = document.createElement("button");',
+  '  retry.textContent = "重新加载";',
+  '  retry.onclick = () => location.reload();',
+  '  main.replaceChildren("看板加载失败，请使用新版浏览器打开。 ", retry);',
+  '});',
+  '</script>'
+].join('\n');
+const entryTag = '<script type="module" src="./app.js"></script>';
+if (!html.includes(entryTag)) throw Error('Missing application script');
+html = html.replace(entryTag, () => startup);
+await writeFile(path.join(destination, 'index.html'), html);
 console.log('Packaged', assets.length, 'site assets and four verified data files');
 console.log('Debt', core.debt.date, '| Stock', core.stock.at(-1).date, '| ACM', acm.latest, '| TIC', tic.latest);
