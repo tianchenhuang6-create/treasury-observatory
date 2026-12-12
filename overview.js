@@ -1,17 +1,19 @@
 import {holdingsComparison} from './holdings.js';
 import {yieldCurve} from './yield-curve.js';
 import {fundingDemandStrip} from './overview-context.js';
+import {renderFedOverview} from './fed.js';
 
 const topics=[
  ['yields','收益率曲线','rates','利率与利差'],
  ['attribution','收益率归因','acm','ACM 拆解'],
  ['funding','存量与融资成本','stock','存量与期限'],
  ['supply','债务上限与拍卖','auctions','国债拍卖'],
+ ['fed','美联储资产负债表','fed','美联储'],
  ['holdings','外国持仓','foreign','外国持仓']
 ];
 const difference=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?a-b:null;
 
-export function renderOverview(ui,{core,acm,tic}){
+export function renderOverview(ui,{core,acm,tic,fed}){
  const {el,fmt,kpis,chart,stack}=ui;
  const root=el('div','manager-overview');
  const link=(text,hash)=>{const a=el('a','',text);a.href='#'+hash;return a};
@@ -105,9 +107,14 @@ export function renderOverview(ui,{core,acm,tic}){
    {label:'前十持有地占比',value:fmt(tic.overview.top10Share),unit:'%',detail:'占全部外国持仓 · '+tic.latest}
   ]),holdingsComparison(ui,tic));
  }
- const factories={yields:renderYields,attribution,funding,supply,holdings};
+ const factories={yields:renderYields,attribution,funding,supply,fed:()=>renderFedOverview(ui,fed),holdings};
  for(const [id,name,route,detail] of topics){
   const jump=link(name,'overview/'+id),panel=el('section','overview-section pm-topic-panel'),head=el('div','pm-topic-head');
+  const short={funding:'存量与成本',supply:'上限与拍卖',fed:'美联储'}[id];
+  if(short){
+   jump.setAttribute('aria-label',name);
+   jump.replaceChildren(el('span','pm-long-name',name),el('span','pm-short-name',short));
+  }
   jump.setAttribute('aria-controls','overview/'+id);buttons.set(id,jump);nav.append(jump);
   panel.id='overview/'+id;panel.tabIndex=-1;panel.hidden=true;panel.setAttribute('aria-label',name);
   const links=el('div','pm-detail-links');
@@ -140,6 +147,6 @@ export function renderOverview(ui,{core,acm,tic}){
   });
  }
  root.selectOverviewSection=selectTopic;
- root.append(summary,fundingDemandStrip(ui,core,tic),nav,container);selectTopic(location.hash.split('/')[1]);return root;
+ root.append(summary,fundingDemandStrip(ui,core,tic,fed),nav,container);selectTopic(location.hash.split('/')[1]);return root;
 }
 

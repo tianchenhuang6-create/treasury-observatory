@@ -7,14 +7,15 @@ const views={
  acm:['ACM 拆解','十年期收益率拆解','市场定价'],
  stock:['存量与期限','国债存量与期限结构','供给与融资'],
  debt:['债务上限','债务上限与历次调整','供给与融资'],
- auctions:['国债拍卖','国债拍卖需求','投资者需求'],
- foreign:['外国持仓','外国投资者持仓','投资者需求'],
+ auctions:['国债拍卖','国债拍卖需求','供给与融资'],
+ fed:['美联储资产负债表','美联储资产负债表','持仓与流动性'],
+ foreign:['外国持仓','外国投资者持仓','持仓与流动性'],
  sources:['数据与口径','数据来源与更新记录']
 };
 const main=document.querySelector('#main'),nav=document.querySelector('#nav');let data,sequence=0;
 function link(label,view){const a=el('a','',label);a.href='#'+view;return a}
 nav.append(link(views.overview[0],'overview'));
-for(const group of ['市场定价','供给与融资','投资者需求']){
+for(const group of ['市场定价','供给与融资','持仓与流动性']){
  const section=el('div','nav-group');
  section.append(el('span','nav-caption',group));
  for(const [key,[label,,category]] of Object.entries(views))if(category===group)section.append(link(label,key));
@@ -32,7 +33,7 @@ document.addEventListener('focusin',e=>{if(rail.classList.contains('menu-open')&
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rail.classList.contains('menu-open')){toggleMenu(false);menu.focus()}});
 matchMedia('(min-width:1024px)').addEventListener('change',()=>toggleMenu(false));
 document.querySelector('.skip-link').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()};
-const cnDate=d=>d?.slice(0,10)||'—',month=d=>d?.slice(0,7)||'—';
+const month=d=>d?.slice(0,7)||'—';
 
 function pageJump(){
  const select=el('select','page-jump');select.setAttribute('aria-label','跳至本页图表或明细');
@@ -65,7 +66,7 @@ function header(v){
   rates:'月均曲线 '+month(sDate(core.yields))+'　·　付息成本 '+month(sDate(core.avg)),
   acm:'共同观察日  '+acm.latest, stock:'月末观察  '+sDate(core.stock),
   debt:'国库日报  '+core.debt.date, auctions:'最近拍卖  '+sDate(core.auctions),
-  foreign:'TIC 持仓月末  '+tic.latest
+  fed:'H.4.1 · 周三余额  '+data.fed.latest, foreign:'TIC 持仓月末  '+tic.latest
  };
  const tools=el('div','page-actions');tools.append(el('span','page-period',periods[v]));
  if(v!=='overview'&&v!=='sources')tools.append(pageJump());
@@ -79,6 +80,7 @@ function sources(){const {core:c,acm:a,tic:t}=data;const entries=[
  ['债务上限与剩余空间',c.debt.date,'每日更新。以法定上限减受上限约束债务，财政部暂停适用上限时单列状态。','财政部日报','https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/'],
  ['债务上限立法',c.events.at(-1).actual,'调整金额及间隔按历史事件顺序计算。暂停适用、恢复和定额上调按事件类型区分。','债务上限','https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/debt-limit'],
  ['拍卖需求',sDate(c.auctions),'采用有结果的拍卖，投标与获配总额分别扣除 SOMA 后计算投标倍数。月度比较使用完整月份。','TreasuryDirect','https://www.treasurydirect.gov/auctions/announcements-data-results/'],
+ ['美联储资产负债表',data.fed.latest,'采用 H.4.1 周三时点余额，原表百万美元除以 100 折算为亿美元。每周随官方披露更新。','美联储 H.4.1','https://www.federalreserve.gov/releases/h41/current/'],
  ['外国持仓',t.latest,'TIC 按报告持有地统计。历史数据随财政部修订，观察月份及核对日期分别列示。','财政部 TIC','https://home.treasury.gov/data/treasury-international-capital-tic-system']];
  const panel=el('section','card source-catalog');panel.append(el('h2','','各序列的最新观察期'));
  for(const [label,date,desc,name,url] of entries){
@@ -88,7 +90,7 @@ function sources(){const {core:c,acm:a,tic:t}=data;const entries=[
  }
  const dates=el('section','card source-history');dates.append(el('h2','','最近一次核对'));
  const log=el('dl','check-dates');
- for(const [n,d] of [['财政部数据与月均收益率',c.checked],['外国持仓',cnDate(new Date(t.checkedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}))],['ACM 日度拆解',new Date(a.retrievedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'})]]){
+ for(const [n,d] of [['财政部数据与月均收益率',c.checked],['美联储 H.4.1',shanghaiDate(data.fed.checkedAt)],['外国持仓',shanghaiDate(t.checkedAt)],['ACM 日度拆解',shanghaiDate(a.retrievedAt)]]){
   const item=el('div');item.append(el('dt','',n),el('dd','',d+'（北京时间）'));log.append(item);
  }
  dates.append(log);
@@ -115,7 +117,7 @@ async function loadData() {
   if (!data && snapshot) {
     const initial = JSON.parse(snapshot.textContent);
     snapshot.remove();
-    return setData(initial.core, initial.acm, initial.tic);
+    return setData(initial.core, initial.acm, initial.tic, initial.fed);
   }
   async function read(name) {
     const url = new URL('./data/' + name + '.json', document.baseURI);
@@ -123,13 +125,13 @@ async function loadData() {
     if (!response.ok) throw Error('读取数据失败');
     return response.json();
   }
-  const [core, acm, tic] = await Promise.all(['core', 'acm', 'tic'].map(read));
-  setData(core, acm, tic);
+  const [core, acm, tic, fed] = await Promise.all(['core', 'acm', 'tic', 'fed'].map(read));
+  setData(core, acm, tic, fed);
 }
-function setData(core, acm, tic) {
-  const shanghaiDate = time => new Date(time).toLocaleDateString('sv-SE', {timeZone:'Asia/Shanghai'});
-  const checked = [core.checked, shanghaiDate(acm.retrievedAt), shanghaiDate(tic.checkedAt)].sort().at(-1);
-  data = {core, acm, tic, checked};
+function shanghaiDate(time){return new Date(time).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'})}
+function setData(core, acm, tic, fed) {
+  const checked = [core.checked, shanghaiDate(acm.retrievedAt), shanghaiDate(tic.checkedAt), shanghaiDate(fed.checkedAt)].sort().at(-1);
+  data = {core, acm, tic, fed, checked};
 }
 let activeView, shownData;
 function goToSection(view,key){
@@ -152,6 +154,7 @@ async function render(){
   if(v==='overview') content=renderOverview(ui,data);
   else if(v==='sources') content=sources();
   else if(v==='acm') content=await (await import('./acm.js')).renderAcm(v,ui,data.acm);
+  else if(v==='fed') content=(await import('./fed.js')).renderFed(ui,data.fed);
   else if(v==='foreign') content=await (await import('./tic.js')).renderTic(v,ui,data.tic);
   else content=await (await import('./core.js')).renderCore(v,ui,data.core);
   if(seq!==sequence){content.querySelectorAll('.chart-card').forEach(c=>c.disposeChart?.());return}

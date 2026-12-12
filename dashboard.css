@@ -95,7 +95,7 @@ select.page-jump {width:9.8rem;min-height:34px;font-size:.85rem}
 .check-dates {display:flex;flex-wrap:wrap;gap:14px 42px;margin:14px 0}
 .check-dates dt {font-weight:650;font-size:.9rem}
 .check-dates dd {margin:2px 0}
-.market-context {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.market-context {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .context-item {display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:10px 16px;color:var(--ink);text-decoration:none}
 .context-item+.context-item {border-left:1px solid var(--line)}
 .context-item:hover,.context-item:focus-visible {background:#eaf4f1}
@@ -105,6 +105,9 @@ select.page-jump {width:9.8rem;min-height:34px;font-size:.85rem}
 .context-value {grid-column:1/-1;display:flex;align-items:baseline;gap:5px}
 .context-value strong {font-size:1.18rem;font-weight:650;line-height:1.25}
 .context-value small {font-size:.77rem;color:var(--muted)}
+@container (min-width:751px) and (max-width:1010px) {
+ .context-item {grid-template-columns:1fr;gap:2px;padding:9px 13px}
+}
 @container (max-width:750px) {
  .market-context {grid-template-columns:1fr}
  .context-item {grid-template-columns:minmax(0,1.15fr) auto minmax(105px,1fr);gap:5px;padding:7px 10px}

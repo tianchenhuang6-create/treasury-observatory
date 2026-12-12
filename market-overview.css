@@ -82,3 +82,10 @@
  .slope-value strong{font-size:1.32rem}
 }
 @media(max-width:1023px){.pm-topics{top:52px}.manager-overview .pm-topic-panel{scroll-margin-top:108px}}
+.pm-short-name{display:none}
+@container (max-width:670px){
+ .pm-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5px}
+ .pm-topics a{font-size:.83rem;text-align:center;padding:7px 0 6px}
+ .pm-long-name{display:none}.pm-short-name{display:inline}
+ .manager-overview .pm-topic-panel{scroll-margin-top:138px}
+}

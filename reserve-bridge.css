@@ -1,0 +1,37 @@
+.reserve-bridge{container-type:inline-size;font-variant-numeric:tabular-nums}
+.rb-head,.rb-summary,.rb-fig,.rb-axis,.rb-switches{display:flex;align-items:center}
+.rb-head,.rb-axis{justify-content:space-between}
+.rb-head{flex-wrap:wrap;gap:12px}
+.rb-head h3{margin:0}
+.rb-switches{gap:4px}
+.rb-switches button{font-size:.82rem;padding:5px 10px;min-height:30px}
+.rb-switches button[aria-pressed=true]{background:#154c51;border-color:#154c51;color:white}
+.rb-summary{margin:16px 0;gap:22px;background:#f0f6f6;border-radius:6px;padding:11px 16px}
+.rb-fig{gap:14px;color:#183e48;white-space:nowrap;font-weight:600;font-size:.9rem}
+.rb-fig b{font-size:1.45rem;line-height:1.3}
+.rb-reason{border-left:1px solid #becfd0;padding-left:21px;font-size:.88rem;color:#334e58}
+.rb-row{display:grid;grid-template-columns: minmax(140px,1.2fr) minmax(98px,1fr) minmax(140px,4fr) minmax(96px,1fr);gap:0 20px;align-items:center;min-height:38px;font-size:.9rem;text-align:right;border-top:1px solid #e8eef0}
+.rb-row>:first-child{text-align:left}
+.rb-labels{color:#596c7b;font-size:.81rem;border-top:0;min-height:27px}
+.rb-track{height:100%;position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#9eb3b9 0 calc(50% + .5px),transparent 0)}
+.rb-bar{position:absolute;top:calc(50% - 6px);left:50%;height:12px;background:#178577;border-radius:0 2px 2px 0}
+.rb-row[data-direction=down] .rb-bar{background:#b86936;left:auto;right:50%;border-radius:2px 0 0 2px}
+.rb-row:not([data-direction=zero]) .rb-bar{min-width:1px}
+.rb-row[data-direction=down] .rb-value{color:#9b512b}
+.rb-row[data-direction=up] .rb-value{color:#047566}
+.reserve-bridge .rb-guide{margin:12px 0 0}
+@container(max-width:730px){
+ .rb-row{gap:0 10px;font-size:.84rem}
+ .rb-summary{flex-direction:column;align-items:stretch;gap:4px;padding:11px 13px}
+ .rb-fig{justify-content:space-between}
+ .rb-reason{border:0;padding:0;font-size:.81rem}
+}
+@container(max-width:580px){
+ .rb-row{grid-template-columns:minmax(80px,1fr) auto auto;font-size:.8rem;padding:7px 0;gap:4px 8px}
+ .rb-row>:nth-child(2),.rb-row>:last-child{min-width:74px}
+ .rb-track{grid-area:2/1/3/-1;height:10px;background-color:#f5f7f8}
+ .rb-bar{height:8px;top:1px}
+ .rb-axis{display:none}
+ .rb-labels{min-height:24px;font-size:.74rem}
+ .rb-head{gap:8px}.rb-switches button{padding:5px 9px}
+}
