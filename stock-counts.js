@@ -4,7 +4,7 @@ const rowsBySnapshot = new WeakMap();
 export function loadStockRows(snapshot) {
   let pending = rowsBySnapshot.get(snapshot);
   if (!pending) {
-    pending = fetch(new URL('data/' + snapshot.stockFile, import.meta.url))
+    pending = fetch(new URL('data/' + snapshot.stockFile, document.baseURI))
       .then(response => {
         if (!response.ok) throw new Error('逐券数据读取失败');
         return response.json();
@@ -78,7 +78,7 @@ export function stockCounts(ui, data, buckets) {
     };
     terms.append(button); buttons.set(key,button);
   }
-  let matrix, dateRange, requestId = 0;
+  let matrix = data.stockCountMatrix, dateRange, requestId = 0;
   async function render() {
     const version = ++requestId;
     for (const [key,b] of buttons) b.setAttribute('aria-pressed', String(key < 0 ? chosen.size === 0 : chosen.has(key)));

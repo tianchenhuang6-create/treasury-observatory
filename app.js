@@ -92,17 +92,41 @@ function sources(){const {core:c,acm:a,tic:t}=data;const entries=[
   const item=el('div');item.append(el('dt','',n),el('dd','',d+'（北京时间）'));log.append(item);
  }
  dates.append(log);
- const btn=el('button','','重新读取网站最新数据');btn.onclick=async()=>{btn.disabled=true;try{await loadData();await render()}catch(e){btn.disabled=false;btn.textContent='读取失败，点击重试'}};dates.append(btn);
+ if (location.protocol === 'file:') {
+  dates.append(ui.source('打开在线版查看最新数据', 'https://tianchenhuang6-create.github.io/treasury-observatory/'));
+ } else {
+  const button = el('button', '', '重新读取网站最新数据');
+  button.onclick = async () => {
+   button.disabled = true;
+   try {
+    await loadData();
+    await render();
+   } catch {
+    button.disabled = false;
+    button.textContent = '读取失败，点击重试';
+   }
+  };
+  dates.append(button);
+ }
  return stack(panel,dates,note('近一年和近五年以相应序列的最新有效观察日为终点。日期选择、前十排名和图表均随数据更新。未公布或缺失的观察值保留为空。'))}
 function sDate(rows){return rows.at(-1).date}
 async function loadData() {
+  const snapshot = document.getElementById('treasury-snapshot');
+  if (!data && snapshot) {
+    const initial = JSON.parse(snapshot.textContent);
+    snapshot.remove();
+    return setData(initial.core, initial.acm, initial.tic);
+  }
   async function read(name) {
-    const url = new URL('./data/' + name + '.json', import.meta.url);
-    const response = await fetch(url, {cache:'no-store'});
+    const url = new URL('./data/' + name + '.json', document.baseURI);
+    const response = await fetch(url, {cache:'no-store', signal: AbortSignal.timeout(20000)});
     if (!response.ok) throw Error('读取数据失败');
     return response.json();
   }
   const [core, acm, tic] = await Promise.all(['core', 'acm', 'tic'].map(read));
+  setData(core, acm, tic);
+}
+function setData(core, acm, tic) {
   const shanghaiDate = time => new Date(time).toLocaleDateString('sv-SE', {timeZone:'Asia/Shanghai'});
   const checked = [core.checked, shanghaiDate(acm.retrievedAt), shanghaiDate(tic.checkedAt)].sort().at(-1);
   data = {core, acm, tic, checked};
@@ -117,7 +141,7 @@ function goToSection(view,key){
 async function render(){
  const seq=++sequence;
  const [route,sectionKey]=location.hash.slice(1).split('/');
- const v=Object.hasOwn(views,route)?route:'overview';
+ const v=Object.prototype.hasOwnProperty.call(views,route)?route:'overview';
  document.title=views[v][1]+' · 美国国债观察';
  toggleMenu(false);
  for(const a of [...nav.querySelectorAll('a'),document.querySelector('.source-nav')]){
